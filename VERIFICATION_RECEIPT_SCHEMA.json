@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Public observations only. External signed provenance and separate policy decision required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "started",
+    "finished",
+    "decision",
+    "outcome",
+    "run",
+    "source",
+    "tools",
+    "commands",
+    "packages",
+    "limits",
+    "errors"
+  ],
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "started": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "const": "REVIEW_REQUIRED"
+    },
+    "outcome": {
+      "enum": [
+        "INCOMPLETE",
+        "COLLECTED_REVIEW_REQUIRED"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "provider",
+        "image",
+        "version",
+        "label",
+        "os",
+        "architecture",
+        "runner",
+        "workflow",
+        "commit",
+        "repository",
+        "repositoryId",
+        "runId",
+        "attempt"
+      ],
+      "properties": {
+        "runner": {
+          "const": "github-hosted"
+        },
+        "label": {
+          "const": "windows-2025"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "attempt": {
+          "const": "1"
+        },
+        "architecture": {
+          "const": "X64"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "minProperties": 4,
+      "maxProperties": 4,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "required": [
+        "verify-public-packages.ps1",
+        "EXPECTED_IDENTITIES.json",
+        "VERIFICATION_RECEIPT_SCHEMA.json",
+        "verification-workflow.yml"
+      ]
+    },
+    "tools": {
+      "type": "object"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tool",
+          "args",
+          "exit",
+          "diagnostics",
+          "raw"
+        ]
+      }
+    },
+    "packages": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "url",
+          "utc"
+        ]
+      }
+    },
+    "limits": {
+      "type": "string"
+    },
+    "errors": {
+      "type": "array"
+    }
+  },
+  "if": {
+    "properties": {
+      "outcome": {
+        "const": "COLLECTED_REVIEW_REQUIRED"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "tools": {
+        "required": [
+          "pwsh",
+          "dotnet",
+          "pkcs",
+          "nuget",
+          "signTool",
+          "nugetCommand"
+        ]
+      },
+      "errors": {
+        "maxItems": 0
+      },
+      "commands": {
+        "minItems": 4,
+        "items": {
+          "properties": {
+            "exit": {
+              "const": 0
+            }
+          }
+        },
+        "maxItems": 4
+      },
+      "packages": {
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "url",
+              "utc",
+              "size",
+              "sha256",
+              "match",
+              "nuspecMatch",
+              "signedContent",
+              "author",
+              "repository",
+              "loader"
+            ],
+            "properties": {
+              "id": {
+                "const": "Microsoft.Web.WebView2"
+              },
+              "version": {
+                "const": "1.0.4443.33"
+              },
+              "url": {
+                "const": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg"
+              },
+              "size": {
+                "const": 9863386
+              },
+              "sha256": {
+                "const": "a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b"
+              },
+              "match": {
+                "const": true
+              },
+              "nuspecMatch": {
+                "const": true
+              },
+              "author": {
+                "$ref": "#/$defs/signer"
+              },
+              "repository": {
+                "$ref": "#/$defs/signer"
+              },
+              "loader": {
+                "type": "object",
+                "required": [
+                  "entry",
+                  "sha256",
+                  "size",
+                  "arch",
+                  "signatures"
+                ],
+                "properties": {
+                  "entry": {
+                    "const": "runtimes/win-x64/native/WebView2Loader.dll"
+                  },
+                  "sha256": {
+                    "const": "dd047a017443d2464760e48a135908e95a87d4b2a08e12e2b60ce54d94596044"
+                  },
+                  "arch": {
+                    "const": "AMD64"
+                  },
+                  "size": {
+                    "const": 195440
+                  },
+                  "signatures": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/signer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "version",
+              "url",
+              "utc",
+              "size",
+              "sha256",
+              "match",
+              "nuspecMatch",
+              "signedContent",
+              "author",
+              "repository"
+            ],
+            "properties": {
+              "id": {
+                "const": "Microsoft.NETFramework.ReferenceAssemblies.net481"
+              },
+              "version": {
+                "const": "1.0.3"
+              },
+              "url": {
+                "const": "https://api.nuget.org/v3-flatcontainer/microsoft.netframework.referenceassemblies.net481/1.0.3/microsoft.netframework.referenceassemblies.net481.1.0.3.nupkg"
+              },
+              "size": {
+                "const": 20342378
+              },
+              "sha256": {
+                "const": "917848bb273021e5ad42d5cd38cf5e637c52d90760ba43d1b2192ebf7bd6cf44"
+              },
+              "match": {
+                "const": true
+              },
+              "nuspecMatch": {
+                "const": true
+              },
+              "author": {
+                "$ref": "#/$defs/signer"
+              },
+              "repository": {
+                "$ref": "#/$defs/signer"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "signer": {
+      "type": "object",
+      "required": [
+        "cert",
+        "now",
+        "role",
+        "signedOids",
+        "timestamps"
+      ],
+      "properties": {
+        "cert": {
+          "type": "object",
+          "required": [
+            "subject",
+            "sha256",
+            "eku",
+            "issuer",
+            "from",
+            "until"
+          ],
+          "properties": {}
+        },
+        "timestamps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "linked",
+              "utc",
+              "tsa",
+              "signerAtTime",
+              "tsaAtTime",
+              "tsaNow",
+              "policy",
+              "tokenSha256"
+            ],
+            "properties": {
+              "linked": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

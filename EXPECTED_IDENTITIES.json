@@ -1,0 +1,23 @@
+{
+  "packages": [
+    {
+      "id": "Microsoft.Web.WebView2",
+      "version": "1.0.4443.33",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4443.33/microsoft.web.webview2.1.0.4443.33.nupkg",
+      "size": 9863386,
+      "sha256": "a570cb0767db31c525040c4f889aa32cedbd71ff92d5fc2e0e98b85f9530d44b"
+    },
+    {
+      "id": "Microsoft.NETFramework.ReferenceAssemblies.net481",
+      "version": "1.0.3",
+      "url": "https://api.nuget.org/v3-flatcontainer/microsoft.netframework.referenceassemblies.net481/1.0.3/microsoft.netframework.referenceassemblies.net481.1.0.3.nupkg",
+      "size": 20342378,
+      "sha256": "917848bb273021e5ad42d5cd38cf5e637c52d90760ba43d1b2192ebf7bd6cf44"
+    }
+  ],
+  "loader": {
+    "member": "runtimes/win-x64/native/WebView2Loader.dll",
+    "size": 195440,
+    "sha256": "dd047a017443d2464760e48a135908e95a87d4b2a08e12e2b60ce54d94596044"
+  }
+}
