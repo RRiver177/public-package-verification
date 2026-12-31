@@ -1,0 +1,45 @@
+name: Public dependency evidence
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1' && github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - name: Fetch exact public source and collect
+        shell: pwsh
+        env:
+          PROVIDER_KIND: ${{ runner.environment }}
+          WORKFLOW_COMMIT: ${{ github.workflow_sha }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:GITHUB_SHA -cnotmatch '^[a-f0-9]{40}$' -or $env:GITHUB_WORKFLOW_REF -cne "$env:GITHUB_REPOSITORY/.github/workflows/verification-workflow.yml@refs/heads/main") { throw 'source' }
+          $base="https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA"
+          $pins=ConvertFrom-Json -AsHashtable '{"verify-public-packages.ps1":"f00ad01fdc53ade8f6465f28226c2f020c51f45e7178630bcf6c1d8661641299","VERIFICATION_RECEIPT_SCHEMA.json":"20fae7c1c24993456d8c3c065e00e61151e9338053ec5a6824054bdc7f38ebec","EXPECTED_IDENTITIES.json":"dab25468d09cab497dc5d17f059d814bd7656d676dd132d5e068b5eecfb12dfd"}'
+          foreach($key in $pins.Keys){
+            Invoke-WebRequest "$base/$key" -OutFile $key -MaximumRedirection 0 -TimeoutSec 30
+            if((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash -ne $pins[$key]){throw 'source digest'}
+          }
+          Invoke-WebRequest "$base/.github/workflows/verification-workflow.yml" -OutFile verification-workflow.yml -MaximumRedirection 0 -TimeoutSec 30
+          & ./verify-public-packages.ps1
+          exit $LASTEXITCODE
+      - name: Attest only the receipt
+        if: always() && hashFiles('receipt.json') != ''
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: receipt.json
+          create-storage-record: false
+      - name: Preserve even incomplete observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-observation
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 1
